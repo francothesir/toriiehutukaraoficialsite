@@ -20,7 +20,7 @@ function loadImage(source, priority = 'auto') {
 
 function loadPhoto(series, index, priority) {
   const number = String(index + 1).padStart(2, '0');
-  return loadImage('frames/' + series + '-' + number + '.webp', priority);
+  return loadImage('frames/' + series + '-' + number + '.webp?v=transparent', priority);
 }
 
 function setupJourney() {
@@ -31,10 +31,9 @@ function setupJourney() {
   if (!stage || !track || !focusShift) return;
 
   const canvas = stage.querySelector('[data-sequence]');
-  const context = canvas?.getContext('2d', { alpha: false });
+  const poster = stage.querySelector('[data-poster]');
+  const context = canvas.getContext('2d');
   const title = stage.querySelector('[data-stage-title]');
-  const cutout = stage.querySelector('[data-cutout]');
-  const cutoutContext = cutout?.getContext('2d');
   const reveals = Array.from(section.querySelectorAll('[data-reveal]'), element => ({
     element,
     delay: Number(element.dataset.revealDelay) || 0,
@@ -72,8 +71,8 @@ function setupJourney() {
   function render() {
     renderRequest = 0;
     if (motion.matches) {
-      if (canvas) canvas.hidden = true;
-      if (cutout) cutout.hidden = true;
+      canvas.hidden = true;
+      poster.hidden = false;
       title.style.setProperty('--title-opacity', Number(
         track.getBoundingClientRect().bottom > stage.getBoundingClientRect().top
       ));
@@ -123,13 +122,10 @@ function setupJourney() {
     const cell = frame % framesPerAtlas;
     const x = cell % columns * frameSize;
     const y = Math.floor(cell / columns) * frameSize;
-    context.drawImage(atlas.background, x, y, frameSize, frameSize, 0, 0, canvas.width, canvas.height);
-    if (atlas.cutout && cutoutContext) {
-      cutoutContext.clearRect(0, 0, cutout.width, cutout.height);
-      cutoutContext.drawImage(atlas.cutout, x, y, frameSize, frameSize, 0, 0, cutout.width, cutout.height);
-      cutout.hidden = false;
-    }
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(atlas, x, y, frameSize, frameSize, 0, 0, canvas.width, canvas.height);
     canvas.hidden = false;
+    poster.hidden = true;
     lastFrame = frame;
   }
 
@@ -140,14 +136,10 @@ function setupJourney() {
   function loadAtlas(index, priority) {
     if (index < 0 || index >= atlasCount || atlases.has(index) || requested.has(index)) return;
     requested.add(index);
-    const background = loadPhoto('pullback', index, priority);
-    // The title finishes fading within the first two atlases.
-    const foreground = index < 2 && cutoutContext ? loadPhoto('cutout', index, priority) : null;
-    Promise.all([background, foreground]).then(([photo, mask]) => {
-      if (!photo) return;
+    loadPhoto('pullback', index, priority).then(photo => {
       requested.delete(index);
-      if (activeAtlas < 0 || Math.abs(activeAtlas - index) > 2) return;
-      atlases.set(index, { background: photo, cutout: mask });
+      if (!photo || activeAtlas < 0 || Math.abs(activeAtlas - index) > 2) return;
+      atlases.set(index, photo);
       scheduleRender();
     });
   }
@@ -191,8 +183,9 @@ function setupJourney() {
 function setupOpening() {
   const opening = document.querySelector('[data-opening]');
   const skip = opening.querySelector('[data-skip]');
+  const poster = opening.querySelector('[data-intro-image]');
   const canvas = opening.querySelector('[data-intro-sequence]');
-  const context = canvas.getContext('2d', { alpha: false });
+  const context = canvas.getContext('2d');
   if (!context || motion.matches || window.scrollY > 0 ||
       (location.hash && location.hash !== '#home')) return;
 
@@ -231,7 +224,7 @@ function setupOpening() {
   // Keep the opening brief even when a visit is made over a slow connection.
   opening.hidden = false;
   timer = setTimeout(close, 680);
-  loadImage('frames/opening.webp', 'high').then(atlas => {
+  loadImage('frames/opening.webp?v=transparent', 'high').then(atlas => {
     if (closed) return;
     if (!atlas) {
       close();
@@ -246,11 +239,13 @@ function setupOpening() {
       if (frame === lastFrame) return;
       const x = frame % columns * cellSize;
       const y = Math.floor(frame / columns) * cellSize;
+      context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(atlas, x, y, cellSize, cellSize, 0, 0, canvas.width, canvas.height);
       lastFrame = frame;
     }
     draw(0);
     canvas.hidden = false;
+    poster.hidden = true;
 
     const started = performance.now();
     const duration = 2180;

@@ -70,6 +70,7 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
   pointer-events: none;
 }
 .frames {
+  position: relative;
   width: min(100%, var(--scene));
   filter: blur(calc(var(--defocus, 0) * 18px));
 }
@@ -78,8 +79,6 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
 .stage-title {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
   opacity: var(--title-opacity, 1);
 }
 .stage-title h1 {
@@ -95,7 +94,6 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
   fill: var(--ink);
   font-weight: 650;
 }
-.title-cutout { position: relative; }
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -108,7 +106,7 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
   content: "";
   position: absolute;
   inset: 0;
-  background: #090d10;
+  background: var(--background);
   opacity: calc(var(--defocus, 0) * .69);
 }
 .progress {
@@ -143,8 +141,8 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
   align-items: center;
   min-height: 44px;
   padding-inline: 12px;
-  background: var(--background);
   color: var(--muted);
+  text-shadow: 0 1px 3px var(--background), 0 0 5px var(--background);
   pointer-events: auto;
 }
 .journey-link span { font-size: 18px; }
@@ -264,7 +262,7 @@ html:has(.game-dialog[open]) { overflow: hidden; }
   z-index: 4;
   display: grid;
   place-items: center;
-  background: #040506;
+  background: var(--background);
   pointer-events: none;
 }
 .opening-frames { width: min(clamp(96px, 16vw, 174px), 42svh); }

@@ -6,15 +6,15 @@
 <meta name="description" content="Torii &amp; Hutukara, o álbum e o RPG musical.">
 <title>Torii &amp; Hutukara</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/geist-latin.woff2" crossorigin>
-<link rel="preload" as="image" href="frames/opening.webp" media="(prefers-reduced-motion: no-preference)">
-<link rel="stylesheet" href="site.css?v=title-spacing">
-<script src="site.js?v=title" defer></script>
+<link rel="preload" as="image" href="frames/opening.webp?v=transparent" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="site.css?v=transparent">
+<script src="site.js?v=transparent" defer></script>
 <noscript><style>[data-open-game] { display: none; }</style></noscript>
 </head>
 <body id="home">
 <div class="opening" data-opening hidden>
   <div class="opening-frames">
-    <img src="frames/opening-poster.webp" width="256" height="256" alt="" data-intro-image>
+    <img src="frames/opening-poster.webp?v=transparent" width="256" height="256" alt="" data-intro-image>
     <canvas width="256" height="256" aria-hidden="true" data-intro-sequence hidden></canvas>
   </div>
   <button type="button" class="skip" data-skip>Pular intro <span aria-hidden="true">↗</span></button>
@@ -32,10 +32,6 @@
 <main>
   <section class="journey" data-journey aria-labelledby="title">
     <div class="stage" data-stage>
-      <div class="frames">
-        <img src="frames/pullback-poster.webp" width="448" height="448" alt="Máscara Torii com tecido de linho, costura aparente e óculos de lentes redondas" fetchpriority="high" data-poster>
-        <canvas width="448" height="448" aria-hidden="true" data-sequence hidden></canvas>
-      </div>
       <div class="stage-title" data-stage-title>
         <h1 id="title">
           <span class="visually-hidden">Torii &amp; Hutukara</span>
@@ -48,10 +44,10 @@
             </svg>
           </svg>
         </h1>
-        <div class="frames title-cutout" aria-hidden="true">
-          <img src="frames/cutout-poster.webp" width="448" height="448" alt="" fetchpriority="high">
-          <canvas width="448" height="448" data-cutout hidden></canvas>
-        </div>
+      </div>
+      <div class="frames" role="img" aria-label="Máscara Torii com tecido de linho, costura aparente e óculos de lentes redondas">
+        <img src="frames/pullback-poster.webp?v=transparent" width="448" height="448" alt="" fetchpriority="high" data-poster>
+        <canvas width="448" height="448" aria-hidden="true" data-sequence hidden></canvas>
       </div>
       <div class="progress" data-progress aria-hidden="true"></div>
     </div>
