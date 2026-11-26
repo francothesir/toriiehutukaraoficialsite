@@ -75,6 +75,35 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
 }
 .frames, .opening-frames { display: grid; aspect-ratio: 1; }
 .frames > *, .opening-frames > * { grid-area: 1 / 1; display: block; width: 100%; height: auto; }
+.stage-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: var(--title-opacity, 1);
+}
+.stage-title h1 {
+  position: absolute;
+  inset-inline: 2%;
+  inset-block-start: 50%;
+  height: min(76%, 76vw);
+  translate: 0 -50%;
+  margin: 0;
+}
+.title-art {
+  display: block;
+  fill: var(--ink);
+  font-weight: 650;
+}
+.title-cutout { position: relative; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .stage::after {
   content: "";
   position: absolute;
@@ -108,22 +137,13 @@ nav a:hover, .game-actions :is(a, button):hover, .journey-link:hover { color: #f
   justify-items: start;
   padding: 2rem var(--edge) clamp(40px, 8svh, 90px);
 }
-.hero h1 {
-  margin: 0;
-  font-size: clamp(38px, 6.4vw, 96px);
-  font-weight: 550;
-  line-height: 1.02;
-  letter-spacing: -.066em;
-  max-width: 16ch;
-  text-shadow: 0 3px 30px #090d10;
-}
-
 .journey-link {
   display: inline-flex;
   gap: 10px;
   align-items: center;
   min-height: 44px;
-  margin-top: 12px;
+  padding-inline: 12px;
+  background: var(--background);
   color: var(--muted);
   pointer-events: auto;
 }
@@ -262,7 +282,6 @@ html:has(.game-dialog[open]) { overflow: hidden; }
 @media (max-width: 800px) {
   :root { --nav: 56px; }
   .hero { padding-bottom: clamp(30px, 6svh, 60px); }
-  .hero h1 { font-size: clamp(36px, 8.9vw, 62px); max-width: 15ch; }
   .frame-track { min-height: 200svh; }
   .release { font-size: clamp(20px, 5.7vw, 30px); }
 

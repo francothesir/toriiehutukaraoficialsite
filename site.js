@@ -32,6 +32,9 @@ function setupJourney() {
 
   const canvas = stage.querySelector('[data-sequence]');
   const context = canvas?.getContext('2d', { alpha: false });
+  const title = stage.querySelector('[data-stage-title]');
+  const cutout = stage.querySelector('[data-cutout]');
+  const cutoutContext = cutout?.getContext('2d');
   const reveals = Array.from(section.querySelectorAll('[data-reveal]'), element => ({
     element,
     delay: Number(element.dataset.revealDelay) || 0,
@@ -70,6 +73,10 @@ function setupJourney() {
     renderRequest = 0;
     if (motion.matches) {
       if (canvas) canvas.hidden = true;
+      if (cutout) cutout.hidden = true;
+      title.style.setProperty('--title-opacity', Number(
+        track.getBoundingClientRect().bottom > stage.getBoundingClientRect().top
+      ));
       section.removeAttribute('data-motion-ready');
       stage.style.setProperty('--progress', '0');
       stage.style.setProperty('--defocus', '0');
@@ -98,6 +105,8 @@ function setupJourney() {
       return top < height ? Math.max(entered, endReveal) : entered;
     });
 
+    const titleOpacity = 1 - ease(progress / .18);
+    title.style.setProperty('--title-opacity', titleOpacity.toFixed(4));
     stage.style.setProperty('--progress', progress.toFixed(4));
     stage.style.setProperty('--defocus', defocus.toFixed(4));
     reveals.forEach(({ element }, index) => {
@@ -114,7 +123,12 @@ function setupJourney() {
     const cell = frame % framesPerAtlas;
     const x = cell % columns * frameSize;
     const y = Math.floor(cell / columns) * frameSize;
-    context.drawImage(atlas, x, y, frameSize, frameSize, 0, 0, canvas.width, canvas.height);
+    context.drawImage(atlas.background, x, y, frameSize, frameSize, 0, 0, canvas.width, canvas.height);
+    if (atlas.cutout && cutoutContext) {
+      cutoutContext.clearRect(0, 0, cutout.width, cutout.height);
+      cutoutContext.drawImage(atlas.cutout, x, y, frameSize, frameSize, 0, 0, cutout.width, cutout.height);
+      cutout.hidden = false;
+    }
     canvas.hidden = false;
     lastFrame = frame;
   }
@@ -126,11 +140,14 @@ function setupJourney() {
   function loadAtlas(index, priority) {
     if (index < 0 || index >= atlasCount || atlases.has(index) || requested.has(index)) return;
     requested.add(index);
-    loadPhoto('pullback', index, priority).then(photo => {
+    const background = loadPhoto('pullback', index, priority);
+    // The title finishes fading within the first two atlases.
+    const foreground = index < 2 && cutoutContext ? loadPhoto('cutout', index, priority) : null;
+    Promise.all([background, foreground]).then(([photo, mask]) => {
       if (!photo) return;
       requested.delete(index);
       if (activeAtlas < 0 || Math.abs(activeAtlas - index) > 2) return;
-      atlases.set(index, photo);
+      atlases.set(index, { background: photo, cutout: mask });
       scheduleRender();
     });
   }
